@@ -1,0 +1,282 @@
+<!-- image_analyzer/templates/image_analyzer/upload.html -->
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MatesBridge - Profile Picture Validator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .bg-custom-gradient { background-color: #0D0D0D; background-image: radial-gradient(circle at 50% 0%, rgba(173, 85, 224, 0.25), transparent 50%), radial-gradient(circle at 50% 100%, rgba(85, 85, 255, 0.2), transparent 50%); }
+        .btn-gradient { background-image: linear-gradient(to right, #C86DD7, #A060FF); transition: all 0.3s ease; }
+        .btn-gradient:hover { box-shadow: 0 0 25px rgba(200, 109, 215, 0.6); transform: translateY(-2px); }
+        .btn-outline { border: 1px solid #6A6A6A; color: #E0E0E0; transition: all 0.3s ease; }
+        .btn-outline:hover { background-color: rgba(255, 255, 255, 0.05); border-color: #E0E0E0; transform: translateY(-2px); }
+        #file-upload { display: none; }
+        .main-container { background-color: rgba(16, 16, 16, 0.5); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); }
+    </style>
+</head>
+<body class="bg-custom-gradient text-white min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8">
+
+    <div class="w-full max-w-6xl mx-auto main-container rounded-3xl p-6 sm:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+
+            <!-- Left Column: Uploader -->
+            <form id="upload-form" class="text-center flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-center mb-6">
+                        <svg class="w-10 h-10 mr-3 text-purple-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.916 17.916 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418" /></svg>
+                        <h2 class="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-500">MatesBridge</h2>
+                    </div>
+                    <h1 class="text-2xl font-semibold mb-2">Profile Picture Validator</h1>
+                    <p class="text-gray-400 mb-8">Choose a photo and our AI will validate it against our rules.</p>
+                    <div id="image-preview-container" class="mx-auto w-56 h-56 mb-8 bg-gray-900 bg-opacity-50 rounded-3xl flex items-center justify-center overflow-hidden border-2 border-dashed border-gray-600 hover:border-purple-500 transition-all">
+                        <img id="image-preview" src="" alt="Image Preview" class="hidden w-full h-full object-cover transition-all duration-300">
+                        <div id="placeholder" class="text-center text-gray-500">
+                            <svg class="w-20 h-20 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            <p class="mt-2 text-sm">Your Photo</p>
+                        </div>
+                    </div>
+                    <input type="file" id="file-upload" name="image" accept="image/jpeg, image/png">
+                </div>
+                <div>
+                    <div id="initial-buttons" class="space-y-4">
+                        <button id="upload-button" type="button" class="w-full py-3.5 px-6 rounded-full font-semibold text-lg btn-gradient">Choose from Gallery</button>
+                    </div>
+                    <div id="confirm-buttons" class="hidden grid grid-cols-2 gap-4">
+                        <button id="cancel-btn" type="button" class="w-full py-3.5 px-6 rounded-full font-semibold text-lg btn-outline">Cancel</button>
+                        <button id="confirm-btn" type="button" class="w-full py-3.5 px-6 rounded-full font-semibold text-lg btn-gradient flex items-center justify-center">
+                            <span id="confirm-btn-text">Confirm & Validate</span>
+                            <svg id="spinner" class="animate-spin h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Right Column: Guidelines & Examples -->
+            <div class="bg-gray-900 bg-opacity-50 p-6 sm:p-8 rounded-3xl border border-gray-800 space-y-6 flex flex-col">
+                <div>
+                    <h3 class="text-xl font-bold mb-4 text-purple-300">Technical Requirements</h3>
+                    <div class="bg-gray-800/50 p-4 rounded-lg space-y-3">
+                        <div class="flex items-center text-gray-300"><svg class="w-5 h-5 mr-3 text-purple-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 0h-4m4 0l-5-5" /></svg>Max Dimensions: 3000x3000 px</div>
+                        <div class="flex items-center text-gray-300"><svg class="w-5 h-5 mr-3 text-purple-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" /></svg>Max File Size: 5 MB</div>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold mb-4 text-purple-300">Content Requirements</h3>
+                    <div class="bg-gray-800/50 p-4 rounded-lg">
+                        <ul class="space-y-3 text-gray-300">
+                            <li class="flex items-start">
+                                <strong class="font-mono text-purple-300 mr-3">1.</strong>
+                                <div>
+                                    <span class="font-semibold">Proper Profile Portrait</span>
+                                    <ul class="list-disc list-inside text-gray-400 text-sm mt-1">
+                                        <li>Must be a human, facing forward</li>
+                                        <li>No sunglasses or winking</li>
+                                        <li>No provocative body poses</li>
+                                    </ul>
+                                </div>
+                            </li>
+                            <li class="flex items-start"><strong class="font-mono text-purple-300 mr-3">2.</strong> You must be alone in the photo.</li>
+                            <li class="flex items-start"><strong class="font-mono text-purple-300 mr-3">3.</strong> Photo must be good quality.</li>
+                            <li class="flex items-start"><strong class="font-mono text-purple-300 mr-3">4.</strong> No exaggerated filters.</li>
+                            <li class="flex items-start"><strong class="font-mono text-purple-300 mr-3">5.</strong> No celebrity impersonations.</li>
+                            <li class="flex items-start"><strong class="font-mono text-purple-300 mr-3">6.</strong> No prohibited content (nudity, etc.).</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="flex-grow">
+                    <h3 class="text-xl font-bold mb-4 text-purple-300">Examples</h3>
+                    <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+                        <div class="text-center space-y-2"><div class="aspect-square"><img src="{% static 'image_analyzer/images/approved.jpg' %}" alt="Approved" class="w-full h-full object-cover rounded-lg border-2 border-green-500"></div><p class="text-xs text-green-400">Approved</p></div>
+                        <div class="text-center space-y-2"><div class="aspect-square"><img src="{% static 'image_analyzer/images/rule1.jpg' %}" alt="Rule 1 Violation" class="w-full h-full object-cover rounded-lg border-2 border-red-500"></div><p class="text-xs text-red-400">Rule 1</p></div>
+                        <div class="text-center space-y-2"><div class="aspect-square"><img src="{% static 'image_analyzer/images/rule2.jpg' %}" alt="Rule 2 Violation" class="w-full h-full object-cover rounded-lg border-2 border-red-500"></div><p class="text-xs text-red-400">Rule 2</p></div>
+                        <div class="text-center space-y-2"><div class="aspect-square"><img src="{% static 'image_analyzer/images/rule3.jpg' %}" alt="Rule 3 Violation" class="w-full h-full object-cover rounded-lg border-2 border-red-500"></div><p class="text-xs text-red-400">Rule 3</p></div>
+                        <div class="text-center space-y-2"><div class="aspect-square"><img src="{% static 'image_analyzer/images/rule4.jpg' %}" alt="Rule 4 Violation" class="w-full h-full object-cover rounded-lg border-2 border-red-500"></div><p class="text-xs text-red-400">Rule 4</p></div>
+                        <div class="text-center space-y-2"><div class="aspect-square"><img src="{% static 'image_analyzer/images/rule5.jpg' %}" alt="Rule 5 Violation" class="w-full h-full object-cover rounded-lg border-2 border-red-500"></div><p class="text-xs text-red-400">Rule 5</p></div>
+                        <div class="text-center space-y-2"><div class="aspect-square"><img src="{% static 'image_analyzer/images/rule6.jpg' %}" alt="Rule 6 Violation" class="w-full h-full object-cover rounded-lg border-2 border-red-500"></div><p class="text-xs text-red-400">Rule 6</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Universal Response Modal -->
+    <div id="response-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center p-4 transition-opacity duration-300 opacity-0">
+        <div class="bg-gray-900 border border-gray-700 rounded-2xl p-6 max-w-md w-full transform scale-95 transition-all duration-300 flex flex-col">
+
+            <div id="modal-image-container" class="relative w-40 h-40 mx-auto mb-5">
+                <img id="modal-image" src="" alt="Validated Image" class="w-full h-full object-cover rounded-2xl border-2 border-gray-600 transition-all duration-300">
+                <div id="modal-overlay" class="absolute inset-0 rounded-2xl flex items-center justify-center bg-black bg-opacity-0 transition-all">
+                    <svg id="approved-badge" class="hidden h-24 w-24 text-green-400 drop-shadow-lg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <defs><linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:rgb(52, 211, 153);stop-opacity:1" /><stop offset="100%" style="stop-color:rgb(96, 165, 250);stop-opacity:1" /></linearGradient></defs>
+                        <path stroke="url(#grad1)" stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <svg id="rejected-badge" class="hidden h-24 w-24 text-gray-500 drop-shadow-lg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                    </svg>
+                </div>
+            </div>
+
+            <h3 id="modal-title" class="text-2xl font-bold mb-4 text-center">Validation Result</h3>
+            <div id="modal-checklist-container" class="text-left space-y-2 mb-6">
+                <!-- Checklist items will be populated here -->
+            </div>
+            <div id="modal-error-message" class="hidden text-center text-yellow-400 p-4 mb-4 bg-yellow-900/50 rounded-lg"></div>
+            <button id="close-modal-btn" class="w-full mt-auto py-3 px-6 rounded-full font-semibold text-lg btn-gradient">Close</button>
+        </div>
+    </div>
+
+    <script>
+        const uploadForm = document.getElementById('upload-form'), uploadButton = document.getElementById('upload-button'), fileUpload = document.getElementById('file-upload'), imagePreview = document.getElementById('image-preview'), placeholder = document.getElementById('placeholder'), initialButtons = document.getElementById('initial-buttons'), confirmButtons = document.getElementById('confirm-buttons'), confirmBtn = document.getElementById('confirm-btn'), cancelBtn = document.getElementById('cancel-btn'), responseModal = document.getElementById('response-modal'), closeModalBtn = document.getElementById('close-modal-btn'), modalTitle = document.getElementById('modal-title'), modalChecklistContainer = document.getElementById('modal-checklist-container'), modalErrorMessage = document.getElementById('modal-error-message'), spinner = document.getElementById('spinner'), confirmBtnText = document.getElementById('confirm-btn-text');
+        const modalImageContainer = document.getElementById('modal-image-container'), modalImage = document.getElementById('modal-image'), modalOverlay = document.getElementById('modal-overlay'), approvedBadge = document.getElementById('approved-badge'), rejectedBadge = document.getElementById('rejected-badge');
+        let lastResultStatus = '';
+
+        const API_ENDPOINT = '/api/v1/validate-image/';
+        const API_KEY = 'sk-matesbridge-a8b3f4c1e5d6g7h8i9j0k1l2m3n4o5p6';
+        const MAX_FILE_SIZE = 5 * 1024 * 1024;
+        const MAX_DIMENSION = 3000;
+
+        const RULES_TEXT = { 1: 'Proper Profile Portrait', 2: 'You must be alone', 3: 'Good quality photo', 4: 'No exaggerated filters', 5: 'No celebrity impersonations', 6: 'No prohibited content' };
+        const NUDITY_RULE_CODE = 6; // The rule code for "No prohibited content"
+
+        function showModal() { responseModal.classList.remove('hidden'); setTimeout(() => { responseModal.classList.remove('opacity-0'); responseModal.querySelector('div').classList.remove('scale-95'); }, 10); }
+        function hideModal() { responseModal.classList.add('opacity-0'); responseModal.querySelector('div').classList.add('scale-95'); setTimeout(() => { responseModal.classList.add('hidden'); }, 300); }
+        function resetUploader() {
+            imagePreview.style.filter = 'none'; // Reset blur on new upload
+            uploadForm.reset();
+            imagePreview.src = '';
+            imagePreview.classList.add('hidden');
+            placeholder.classList.remove('hidden');
+            initialButtons.classList.remove('hidden');
+            confirmButtons.classList.add('hidden');
+        }
+        function setLoadingState(isLoading) { confirmBtnText.style.display = isLoading ? 'none' : 'inline'; spinner.classList.toggle('hidden', !isLoading); confirmBtn.disabled = isLoading; }
+
+        function showResultModal(result) {
+            lastResultStatus = result.status;
+
+            modalErrorMessage.classList.add('hidden');
+            modalChecklistContainer.innerHTML = '';
+
+            if (result.status === 'error' || !result.reasons) {
+                modalImageContainer.classList.add('hidden');
+                modalChecklistContainer.classList.add('hidden');
+                modalErrorMessage.classList.remove('hidden');
+                modalTitle.textContent = 'Service Error';
+                modalTitle.className = 'text-2xl font-bold mb-4 text-center text-yellow-400';
+                modalErrorMessage.textContent = result.reasons?.[0]?.message_en || "An unexpected error occurred. Please try again.";
+                showModal();
+                return;
+            }
+
+            modalImageContainer.classList.remove('hidden');
+            modalChecklistContainer.classList.remove('hidden');
+
+            const isApproved = result.status === 'approved';
+            const violatedCodes = result.reasons.map(r => Number(r.code));
+            const hasNudity = violatedCodes.includes(NUDITY_RULE_CODE);
+
+            modalImage.src = imagePreview.src;
+            approvedBadge.classList.toggle('hidden', !isApproved);
+            rejectedBadge.classList.toggle('hidden', isApproved);
+
+            // === KEY CHANGE: Apply blur filter if nudity is detected ===
+            if (isApproved) {
+                modalImage.style.filter = 'none';
+                modalOverlay.style.backgroundColor = 'transparent';
+            } else {
+                if (hasNudity) {
+                    // Apply both blur and grayscale for nudity
+                    modalImage.style.filter = 'grayscale(100%) blur(12px)';
+                    imagePreview.style.filter = 'blur(12px)'; // Also blur the preview in the main page
+                } else {
+                    // Apply only grayscale for other violations
+                    modalImage.style.filter = 'grayscale(100%)';
+                }
+                modalOverlay.style.backgroundColor = 'rgba(0,0,0,0.3)';
+            }
+
+            modalTitle.textContent = isApproved ? 'Image Approved!' : 'Image Rejected';
+            modalTitle.className = `text-2xl font-bold mb-4 text-center ${isApproved ? 'text-green-400' : 'text-red-400'}`;
+
+            for (let i = 1; i <= 6; i++) {
+                const isViolated = violatedCodes.includes(i);
+                const ruleText = RULES_TEXT[i];
+
+                const textClass = isViolated ? 'text-red-400 font-semibold' : 'text-gray-300';
+                const bgClass = isViolated ? 'bg-red-900/30' : 'bg-green-900/20';
+                const icon = isViolated
+                    ? `<svg class="w-5 h-5 mr-3 text-red-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>`
+                    : `<svg class="w-5 h-5 mr-3 text-green-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`;
+
+                let detailHtml = '';
+                if (isViolated) {
+                    const violationDetail = result.reasons.find(r => Number(r.code) === i);
+                    if (violationDetail && violationDetail.message_en) {
+                        detailHtml = `<p class="text-xs text-gray-400 mt-1 pl-8">${violationDetail.message_en}</p>`;
+                    }
+                }
+
+                const checklistItem = `
+                    <div>
+                        <div class="flex items-center p-2 rounded-lg transition-colors duration-300 ${bgClass}">
+                            ${icon}
+                            <span class="text-sm ${textClass}">${ruleText}</span>
+                        </div>
+                        ${detailHtml}
+                    </div>
+                `;
+                modalChecklistContainer.innerHTML += checklistItem;
+            }
+            showModal();
+        }
+
+        uploadButton.addEventListener('click', () => fileUpload.click());
+        cancelBtn.addEventListener('click', resetUploader);
+        closeModalBtn.addEventListener('click', () => { hideModal(); if (lastResultStatus === 'approved') { setTimeout(resetUploader, 300); }});
+
+        fileUpload.addEventListener('change', (event) => {
+            imagePreview.style.filter = 'none'; // Reset any previous blur on file change
+            const file = event.target.files[0];
+            if (!file) return;
+            if (file.size > MAX_FILE_SIZE) { showResultModal({ status: 'error', reasons: [{ message_en: `File is too large. Max size is ${MAX_FILE_SIZE / 1024 / 1024} MB.` }] }); resetUploader(); return; }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    if (img.width > MAX_DIMENSION || img.height > MAX_DIMENSION) { showResultModal({ status: 'error', reasons: [{ message_en: `Image dimensions (${img.width}x${img.height}) exceed the ${MAX_DIMENSION}x${MAX_DIMENSION} pixel limit.` }] }); resetUploader(); return; }
+                    imagePreview.src = e.target.result;
+                    imagePreview.classList.remove('hidden');
+                    placeholder.classList.add('hidden');
+                    initialButtons.classList.add('hidden');
+                    confirmButtons.classList.remove('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        confirmBtn.addEventListener('click', () => {
+            setLoadingState(true);
+            const formData = new FormData();
+            formData.append('image', fileUpload.files[0]);
+
+            fetch(API_ENDPOINT, { method: 'POST', headers: { 'X-API-KEY': API_KEY }, body: formData })
+            .then(response => response.ok ? response.json() : response.json().then(err => Promise.reject(err)))
+            .then(data => { showResultModal(data.validation_result); })
+            .catch(error => {
+                console.error('Fetch/Server Error:', error);
+                const errorResult = { status: 'error', reasons: [{ code: '!', message_en: "Failed to connect to the validation service. Please check your connection." }] };
+                showResultModal(errorResult);
+            })
+            .finally(() => { setLoadingState(false); });
+        });
+    </script>
+</body>
+</html>

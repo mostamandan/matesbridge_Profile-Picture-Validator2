@@ -1,0 +1,23 @@
+<h2>نتیجه بررسی تصویر</h2>
+<p><strong>وضعیت کلی:</strong> {% if is_valid %}✅ تایید شد{% else %}❌ رد شد{% endif %}</p>
+
+<table border="1" cellspacing="0" cellpadding="6">
+    <tr>
+        <th>کد قانون</th>
+        <th>قانون</th>
+        <th>وضعیت</th>
+        <th>پیام فارسی</th>
+        <th>ترجمه ترکی</th>
+    </tr>
+    {% for item in report.results %}
+    <tr>
+        <td>{{ item.code }}</td>
+        <td>{{ item.rule }}</td>
+        <td>{% if item.passed %}✅{% else %}❌{% endif %}</td>
+        <td>{{ item.message_en }}</td>
+        <td>{{ item.message_tr }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<a href="{% url 'upload_image' %}">آپلود تصویر جدید</a>
